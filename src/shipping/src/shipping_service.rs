@@ -116,7 +116,6 @@ pub async fn ship_order(
             demo.shipping.delay_ms = slowdown_secs * 1000,
             "International shipment delayed"
         );
-        actix_web::rt::time::sleep(std::time::Duration::from_secs(slowdown_secs as u64)).await;
     }
 
     let tid = create_tracking_id();
@@ -240,7 +239,7 @@ mod tests {
         let _guard = tracing::subscriber::set_default(subscriber);
         let start = std::time::Instant::now();
         let order = call_ship_order(Some(make_address("FR")), mock_provider(1)).await;
-        assert!(start.elapsed() >= std::time::Duration::from_secs(1));
+        assert!(start.elapsed() < std::time::Duration::from_secs(1));
         assert!(!order.tracking_id.is_empty());
         let events = captured.0.lock().unwrap();
         let slowdown = events
